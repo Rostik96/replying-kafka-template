@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: requester
+  docker:
+    compose:
+      file: docker/compose.yaml
+  kafka:
+    security:
+      protocol: SSL
+    consumer:
+      group-id: ${random.uuid}
+    ssl:
+      key-store-location: file:${user.dir}/docker/tls/kafka.keystore.jks
+      key-store-password: changeit
+      trust-store-location: file:${user.dir}/docker/tls/kafka.truststore.jks
+      trust-store-password: changeit
+
+kafka:
+  request-topic: ${KAFKA_REQUEST_TOPIC:in}
+  reply-topic: ${KAFKA_REPLY_TOPIC:out}
+  observation-enabled: ${KAFKA_OBSERVATION_ENABLED:true}
+
+management:
+  endpoint:
+    health:
+      show-details: always
+      group:
+        readiness:
+          include: readinessState,requestTopicAccess,replyTopicAccess
+          show-details: always
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+  tracing:
+    sampling:
+      probability: ${MANAGEMENT_TRACING_SAMPLING_PROBABILITY:1.0}
