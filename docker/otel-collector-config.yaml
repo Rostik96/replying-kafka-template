@@ -5,17 +5,33 @@ receivers:
         endpoint: 0.0.0.0:4317
       http:
         endpoint: 0.0.0.0:4318
+  kafka:
+    brokers: ["kafka:9093"]
+    protocol_version: "3.0.0"
+    traces:
+      topic: otlp_spans
+      encoding: otlp_proto
 
 processors:
   batch: {}
 
 exporters:
+  kafka:
+    brokers: ["kafka:9093"]
+    protocol_version: "3.0.0"
+    traces:
+      topic: otlp_spans
+      encoding: otlp_proto
   otlphttp/jaeger:
     endpoint: http://jaeger:4318
 
 service:
   pipelines:
-    traces:
+    traces/in:
       receivers: [otlp]
+      processors: [batch]
+      exporters: [kafka]
+    traces/out:
+      receivers: [kafka]
       processors: [batch]
       exporters: [otlphttp/jaeger]
